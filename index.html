@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Atomic Habits — Tiny Changes, Remarkable Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root{
+  --bg:#0e0c09;
+  --bg2:#141209;
+  --bg3:#1a160f;
+  --surface:rgba(255,248,230,0.04);
+  --surface2:rgba(255,248,230,0.07);
+  --gold:#e8b84b;
+  --gold2:#f5d07a;
+  --gold-dim:rgba(232,184,75,0.15);
+  --gold-glow:rgba(232,184,75,0.25);
+  --sage:#7fb885;
+  --sage-dim:rgba(127,184,133,0.12);
+  --amber:#d4753a;
+  --cream:#f5eedb;
+  --cream2:#c8bda0;
+  --muted:#6b5e44;
+  --text:#ede5d0;
+  --text2:#a89578;
+  --border:rgba(232,184,75,0.12);
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+  --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--gold) var(--bg2)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  line-height:1.7;
+}
+
+/* ═══ NOISE TEXTURE OVERLAY ═══ */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:0.4;
+}
+
+/* ═══ MUSIC PLAYER ═══ */
+#player{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:1000;
+  background:rgba(14,12,9,0.92);
+  border:1px solid var(--border);
+  border-radius:60px;
+  padding:0.6rem 1.1rem;
+  display:flex;align-items:center;gap:0.75rem;
+  backdrop-filter:blur(20px);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5),0 0 0 1px rgba(232,184,75,0.1);
+  transition:all 0.3s var(--ease);
+}
+#player:hover{box-shadow:0 12px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(232,184,75,0.2),0 0 20px var(--gold-dim)}
+.player-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;transition:transform 0.2s var(--ease-spring);
+  box-shadow:0 2px 10px rgba(232,184,75,0.4);
+}
+.player-btn:hover{transform:scale(1.1)}
+.player-btn:active{transform:scale(0.95)}
+.player-label{font-size:0.7rem;color:var(--gold2);font-weight:500;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.player-bars{display:flex;align-items:center;gap:3px;height:16px}
+.player-bar{
+  width:3px;background:var(--gold);border-radius:2px;
+  animation:barAnim 0.8s ease infinite;
+}
+.player-bar:nth-child(1){height:6px;animation-delay:0s}
+.player-bar:nth-child(2){height:14px;animation-delay:0.15s}
+.player-bar:nth-child(3){height:9px;animation-delay:0.3s}
+.player-bar:nth-child(4){height:12px;animation-delay:0.1s}
+.player-bar:nth-child(5){height:5px;animation-delay:0.25s}
+.player-bars.paused .player-bar{animation-play-state:paused;height:4px}
+@keyframes barAnim{0%,100%{transform:scaleY(0.5)}50%{transform:scaleY(1.5)}}
+.vol-slider{
+  -webkit-appearance:none;appearance:none;
+  width:60px;height:3px;border-radius:3px;
+  background:linear-gradient(to right,var(--gold) 70%,var(--muted) 70%);
+  outline:none;cursor:pointer;
+}
+.vol-slider::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold2);cursor:pointer;box-shadow:0 0 6px var(--gold-glow)}
+
+/* ═══ PROGRESS BAR ═══ */
+#progress-bar{
+  position:fixed;top:0;left:0;height:2px;z-index:999;
+  background:linear-gradient(90deg,var(--gold),var(--amber),var(--sage));
+  width:0%;transition:width 0.1s linear;
+  box-shadow:0 0 8px var(--gold);
+}
+
+/* ═══ NAV ═══ */
+nav{
+  position:fixed;top:0;left:0;width:100%;z-index:900;
+  padding:1rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:all 0.4s var(--ease);
+}
+nav.scrolled{
+  background:rgba(14,12,9,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0.7rem 2rem;
+}
+.nav-brand{
+  font-family:var(--font-display);font-size:1.1rem;font-weight:700;
+  color:var(--gold);letter-spacing:1px;text-decoration:none;
+}
+.nav-dots{display:flex;gap:0.5rem}
+.nav-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--muted);border:none;cursor:pointer;
+  transition:all 0.3s var(--ease);padding:0;
+}
+.nav-dot.active,.nav-dot:hover{background:var(--gold);box-shadow:0 0 8px var(--gold-glow)}
+@media(max-width:600px){nav{padding:0.9rem 1.25rem}.nav-brand{font-size:0.95rem}}
+
+/* ═══ SECTIONS BASE ═══ */
+section{position:relative;z-index:1;padding:5rem 2rem}
+.container{max-width:1000px;margin:0 auto}
+.section-eyebrow{
+  font-size:0.7rem;font-weight:500;letter-spacing:4px;
+  text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;
+}
+.section-eyebrow::before{content:'';display:block;width:24px;height:1px;background:var(--gold);opacity:0.6}
+h2.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:700;line-height:1.15;
+  color:var(--cream);margin-bottom:1.25rem;
+}
+h2.section-title em{color:var(--gold);font-style:italic}
+.section-lead{
+  font-size:1.05rem;color:var(--text2);line-height:1.8;
+  max-width:660px;
+}
+
+/* ═══ REVEAL ANIMATIONS ═══ */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s var(--ease),transform 0.8s var(--ease)}
+.reveal.up{opacity:1;transform:translateY(0)}
+.reveal-l{opacity:0;transform:translateX(-40px);transition:opacity 0.8s var(--ease),transform 0.8s var(--ease)}
+.reveal-l.up{opacity:1;transform:translateX(0)}
+.reveal-r{opacity:0;transform:translateX(40px);transition:opacity 0.8s var(--ease),transform 0.8s var(--ease)}
+.reveal-r.up{opacity:1;transform:translateX(0)}
+
+/* ═══ HERO ═══ */
+#hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:0 2rem;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(232,184,75,0.08) 0%,transparent 70%),
+             radial-gradient(ellipse 40% 40% at 80% 80%,rgba(127,184,133,0.06) 0%,transparent 60%),
+             var(--bg);
+  overflow:hidden;
+}
+.hero-inner{
+  max-width:1000px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;
+}
+.hero-book{
+  display:flex;justify-content:center;align-items:center;
+  position:relative;
+  animation:heroFloat 6s ease-in-out infinite;
+}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-15px) rotate(-2deg)}}
+.book-cover{
+  width:220px;background:linear-gradient(160deg,#1a1400,#0e0c09);
+  border-radius:4px 12px 12px 4px;
+  padding:2rem 1.5rem;
+  box-shadow:
+    -6px 6px 0 #0a0800,
+    -12px 12px 0 rgba(0,0,0,0.4),
+    20px 30px 60px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(232,184,75,0.2),
+    inset -3px 0 8px rgba(0,0,0,0.5);
+  position:relative;overflow:hidden;
+}
+.book-cover::before{
+  content:'';position:absolute;left:0;top:0;width:18px;height:100%;
+  background:linear-gradient(90deg,#0a0800,#1a1400);
+  border-right:1px solid rgba(232,184,75,0.15);
+}
+.book-cover::after{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(135deg,rgba(232,184,75,0.06) 0%,transparent 50%);
+}
+.book-atom{
+  font-size:3rem;text-align:center;margin-bottom:0.75rem;
+  filter:drop-shadow(0 0 12px rgba(232,184,75,0.6));
+  animation:atomSpin 8s linear infinite;
+}
+@keyframes atomSpin{0%{filter:drop-shadow(0 0 12px rgba(232,184,75,0.6))}50%{filter:drop-shadow(0 0 20px rgba(127,184,133,0.8))}100%{filter:drop-shadow(0 0 12px rgba(232,184,75,0.6))}}
+.book-title-text{
+  font-family:var(--font-display);font-size:1.3rem;font-weight:900;
+  color:var(--gold2);text-align:center;line-height:1.1;
+  text-shadow:0 0 20px rgba(232,184,75,0.4);
+}
+.book-subtitle{font-size:0.62rem;color:var(--cream2);text-align:center;letter-spacing:1.5px;text-transform:uppercase;margin-top:0.5rem;opacity:0.7}
+.book-author{
+  font-size:0.7rem;color:var(--gold);text-align:center;
+  margin-top:1.5rem;letter-spacing:2px;text-transform:uppercase;
+  border-top:1px solid rgba(232,184,75,0.2);padding-top:0.75rem;
+}
+.book-glow{
+  position:absolute;inset:-20px;
+  background:radial-gradient(ellipse at center,rgba(232,184,75,0.1) 0%,transparent 60%);
+  animation:glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+.hero-text{}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:var(--gold-dim);border:1px solid rgba(232,184,75,0.2);
+  border-radius:50px;padding:0.35rem 1rem;
+  font-size:0.72rem;font-weight:500;letter-spacing:2px;
+  color:var(--gold);text-transform:uppercase;margin-bottom:1.5rem;
+}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(2.5rem,6vw,4rem);
+  font-weight:900;line-height:1.05;
+  color:var(--cream);margin-bottom:0.75rem;
+}
+.hero-title span{
+  color:var(--gold);
+  text-shadow:0 0 30px rgba(232,184,75,0.3);
+}
+.hero-sub{
+  font-size:1.15rem;color:var(--text2);line-height:1.7;
+  margin-bottom:2rem;font-style:italic;
+  font-family:var(--font-display);
+}
+.hero-stats{display:flex;gap:2rem;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat-num{
+  font-family:var(--font-display);font-size:1.8rem;font-weight:700;
+  color:var(--gold);display:block;line-height:1;
+}
+.hero-stat-label{font-size:0.72rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-top:0.3rem}
+.hero-scroll{
+  margin-top:2.5rem;display:flex;align-items:center;gap:0.75rem;
+  font-size:0.75rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;
+}
+.scroll-mouse{
+  width:20px;height:32px;border:1.5px solid var(--muted);border-radius:10px;
+  display:flex;justify-content:center;padding-top:6px;
+}
+.scroll-wheel{width:3px;height:6px;background:var(--gold);border-radius:2px;animation:scrollY 2s ease-in-out infinite}
+@keyframes scrollY{0%{transform:translateY(0);opacity:1}100%{transform:translateY(10px);opacity:0}}
+
+@media(max-width:760px){
+  .hero-inner{grid-template-columns:1fr;text-align:center;gap:2.5rem}
+  .hero-stats{justify-content:center}
+  .hero-scroll{justify-content:center}
+  .book-cover{width:180px}
+}
+
+/* ═══ DIVIDER ═══ */
+.divider{
+  width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:0.15;margin:0 auto;
+  position:relative;z-index:1;
+}
+
+/* ═══ COMPOUND EFFECT ═══ */
+#compound{
+  background:var(--bg2);
+  padding:5rem 2rem;
+}
+.compound-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;align-items:center}
+.compound-chart{position:relative;width:100%;height:280px}
+.chart-svg{width:100%;height:100%}
+.chart-path{
+  stroke-dasharray:600;stroke-dashoffset:600;
+  animation:drawPath 2.5s 0.5s var(--ease) forwards;
+}
+@keyframes drawPath{to{stroke-dashoffset:0}}
+.chart-area{opacity:0;animation:fadeArea 1s 2.5s ease forwards}
+@keyframes fadeArea{to{opacity:1}}
+.chart-label{font-size:0.7rem;fill:var(--text2);font-family:var(--font-mono)}
+.percent-callout{
+  background:var(--surface2);border:1px solid rgba(232,184,75,0.2);
+  border-radius:12px;padding:1.5rem;margin-top:1.5rem;
+  display:flex;align-items:center;gap:1.25rem;
+}
+.pct-icon{font-size:2rem;flex-shrink:0}
+.pct-text{font-size:0.88rem;color:var(--text2);line-height:1.6}
+.pct-num{
+  font-family:var(--font-display);font-size:1.5rem;font-weight:700;
+  color:var(--gold);
+}
+@media(max-width:760px){.compound-grid{grid-template-columns:1fr}}
+
+/* ═══ HABIT LOOP ═══ */
+#habit-loop{
+  background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(127,184,133,0.05) 0%,transparent 70%),var(--bg);
+  padding:5rem 2rem;
+}
+.loop-container{display:flex;flex-direction:column;align-items:center;gap:3rem}
+.loop-diagram{
+  position:relative;width:360px;height:360px;
+  flex-shrink:0;
+}
+@media(max-width:500px){.loop-diagram{width:280px;height:280px}}
+.loop-ring{
+  position:absolute;inset:0;
+  border-radius:50%;
+  border:1.5px dashed rgba(232,184,75,0.2);
+  animation:rotateSlow 30s linear infinite;
+}
+.loop-inner-ring{
+  position:absolute;inset:30px;
+  border-radius:50%;
+  border:1px solid rgba(127,184,133,0.15);
+  animation:rotateSlow 20s linear infinite reverse;
+}
+@keyframes rotateSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.loop-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,184,75,0.15),rgba(232,184,75,0.03));
+  border:1px solid rgba(232,184,75,0.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:0.75rem;font-weight:700;
+  color:var(--gold);text-align:center;letter-spacing:1px;
+  text-transform:uppercase;
+  box-shadow:0 0 30px rgba(232,184,75,0.1);
+}
+.loop-step{
+  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:90px;height:90px;border-radius:50%;
+  background:var(--bg3);
+  border:1.5px solid;
+  cursor:pointer;transition:all 0.3s var(--ease);
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.loop-step:hover{transform:scale(1.1);box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.loop-step.s1{top:-20px;left:50%;transform:translateX(-50%);border-color:rgba(232,184,75,0.4);background:rgba(232,184,75,0.06)}
+.loop-step.s1:hover{transform:translateX(-50%) scale(1.1)}
+.loop-step.s2{top:50%;right:-20px;transform:translateY(-50%);border-color:rgba(212,117,58,0.4);background:rgba(212,117,58,0.06)}
+.loop-step.s2:hover{transform:translateY(-50%) scale(1.1)}
+.loop-step.s3{bottom:-20px;left:50%;transform:translateX(-50%);border-color:rgba(127,184,133,0.4);background:rgba(127,184,133,0.06)}
+.loop-step.s3:hover{transform:translateX(-50%) scale(1.1)}
+.loop-step.s4{top:50%;left:-20px;transform:translateY(-50%);border-color:rgba(180,150,80,0.4);background:rgba(180,150,80,0.06)}
+.loop-step.s4:hover{transform:translateY(-50%) scale(1.1)}
+.loop-icon{font-size:1.6rem}
+.loop-name{font-size:0.58rem;font-weight:600;color:var(--cream2);letter-spacing:1px;text-transform:uppercase;margin-top:0.2rem;text-align:center}
+/* arrows */
+.loop-arrows{position:absolute;inset:0;pointer-events:none}
+.loop-arrow{
+  position:absolute;font-size:1.2rem;color:var(--muted);
+  animation:arrowPulse 2s ease-in-out infinite;
+}
+.loop-arrow.a1{top:28%;right:12%;animation-delay:0s}
+.loop-arrow.a2{bottom:28%;right:12%;animation-delay:0.5s}
+.loop-arrow.a3{bottom:12%;left:28%;animation-delay:1s}
+.loop-arrow.a4{top:28%;left:12%;animation-delay:1.5s}
+@keyframes arrowPulse{0%,100%{opacity:0.3;transform:scale(1)}50%{opacity:0.8;transform:scale(1.2)}}
+.loop-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;width:100%;max-width:680px}
+.loop-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:1.25rem;transition:all 0.3s var(--ease);
+  position:relative;overflow:hidden;
+}
+.loop-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:2px 0 0 2px}
+.loop-card.c1::before{background:var(--gold)}
+.loop-card.c2::before{background:var(--amber)}
+.loop-card.c3::before{background:var(--sage)}
+.loop-card.c4::before{background:#c8a84b}
+.loop-card:hover{background:var(--surface2);border-color:rgba(232,184,75,0.2);transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,0.3)}
+.lc-step{font-size:0.62rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem}
+.lc-title{font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:var(--cream);margin-bottom:0.4rem}
+.lc-desc{font-size:0.83rem;color:var(--text2);line-height:1.6}
+@media(max-width:600px){.loop-cards{grid-template-columns:1fr}}
+
+/* ═══ FOUR LAWS ═══ */
+#four-laws{
+  background:var(--bg2);padding:5rem 2rem;
+}
+.laws-intro{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-bottom:4rem;align-items:start}
+@media(max-width:760px){.laws-intro{grid-template-columns:1fr}}
+.laws-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+@media(max-width:600px){.laws-grid{grid-template-columns:1fr}}
+.law-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:2rem;transition:all 0.4s var(--ease);
+  position:relative;overflow:hidden;cursor:default;
+}
+.law-card::after{
+  content:'';position:absolute;inset:0;border-radius:18px;
+  background:radial-gradient(ellipse at top left,var(--glow-color,rgba(232,184,75,0.08)),transparent 60%);
+  opacity:0;transition:opacity 0.4s var(--ease);
+}
+.law-card:hover::after{opacity:1}
+.law-card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(0,0,0,0.4);border-color:var(--accent-color,rgba(232,184,75,0.25))}
+.law-card.l1{--glow-color:rgba(232,184,75,0.1);--accent-color:rgba(232,184,75,0.3)}
+.law-card.l2{--glow-color:rgba(212,117,58,0.1);--accent-color:rgba(212,117,58,0.3)}
+.law-card.l3{--glow-color:rgba(127,184,133,0.1);--accent-color:rgba(127,184,133,0.3)}
+.law-card.l4{--glow-color:rgba(180,150,80,0.1);--accent-color:rgba(180,150,80,0.3)}
+.law-num{
+  font-family:var(--font-mono);font-size:0.68rem;
+  color:var(--text2);letter-spacing:3px;text-transform:uppercase;margin-bottom:0.75rem;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.law-num::before{
+  content:attr(data-n);font-family:var(--font-display);font-size:0.9rem;font-weight:700;
+  color:var(--law-color);
+}
+.law-card.l1 .law-num{--law-color:var(--gold)}
+.law-card.l2 .law-num{--law-color:var(--amber)}
+.law-card.l3 .law-num{--law-color:var(--sage)}
+.law-card.l4 .law-num{--law-color:#c8a84b}
+.law-icon{font-size:2.2rem;margin-bottom:0.75rem;display:block}
+.law-title{font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--cream);margin-bottom:0.3rem}
+.law-subtitle{font-size:0.8rem;color:var(--text2);font-style:italic;margin-bottom:1rem}
+.law-desc{font-size:0.88rem;color:var(--text2);line-height:1.7;margin-bottom:1.25rem}
+.law-tips{list-style:none;display:flex;flex-direction:column;gap:0.5rem}
+.law-tips li{
+  font-size:0.83rem;color:var(--cream2);line-height:1.5;
+  display:flex;gap:0.6rem;align-items:baseline;
+}
+.law-tips li::before{content:'→';color:var(--law-color);flex-shrink:0;font-size:0.9rem}
+.law-card.l1 .law-tips li::before{color:var(--gold)}
+.law-card.l2 .law-tips li::before{color:var(--amber)}
+.law-card.l3 .law-tips li::before{color:var(--sage)}
+.law-card.l4 .law-tips li::before{color:#c8a84b}
+.law-inverse{
+  margin-top:1.25rem;padding-top:1rem;
+  border-top:1px solid var(--border);
+  font-size:0.78rem;color:var(--muted);
+}
+.law-inverse span{color:var(--text2);font-weight:500}
+
+/* ═══ IDENTITY ═══ */
+#identity{
+  background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(232,184,75,0.06) 0%,transparent 60%),var(--bg);
+  padding:5rem 2rem;
+}
+.identity-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+@media(max-width:760px){.identity-wrap{grid-template-columns:1fr}}
+.identity-visual{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.identity-rings{
+  position:relative;width:280px;height:280px;
+  display:flex;align-items:center;justify-content:center;
+}
+.id-ring{
+  position:absolute;border-radius:50%;border:1.5px solid;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.68rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+}
+.id-ring.outer{inset:0;border-color:rgba(107,94,68,0.4);color:var(--muted)}
+.id-ring.mid{inset:45px;border-color:rgba(168,149,120,0.4);color:var(--text2)}
+.id-ring.inner{
+  inset:90px;border-color:rgba(232,184,75,0.5);color:var(--gold);
+  background:radial-gradient(circle,rgba(232,184,75,0.08),transparent);
+  font-family:var(--font-display);font-size:0.8rem;font-weight:700;
+  text-align:center;flex-direction:column;gap:0.2rem;
+  box-shadow:0 0 30px rgba(232,184,75,0.15);
+}
+.id-label-top{position:absolute;top:-20px;font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.id-label-mid{position:absolute;top:-20px;font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--text2)}
+.id-arrow{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.2rem;
+  font-size:0.68rem;color:var(--gold);letter-spacing:1px;text-transform:uppercase;
+}
+.identity-quote{
+  background:var(--surface2);border:1px solid rgba(232,184,75,0.15);border-radius:14px;
+  padding:1.75rem;text-align:center;font-family:var(--font-display);
+  font-size:1.05rem;color:var(--cream);font-style:italic;line-height:1.7;
+  position:relative;
+}
+.identity-quote::before{
+  content:'"';font-size:4rem;line-height:0;color:var(--gold);
+  opacity:0.3;position:absolute;top:1.5rem;left:1.25rem;
+  font-family:var(--font-display);
+}
+.votes-box{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
+.vote-item{
+  flex:1;min-width:140px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:1rem;text-align:center;
+  transition:all 0.3s var(--ease);
+}
+.vote-item:hover{border-color:rgba(232,184,75,0.25);transform:translateY(-2px)}
+.vote-icon{font-size:1.5rem;display:block;margin-bottom:0.4rem}
+.vote-text{font-size:0.8rem;color:var(--text2);line-height:1.5}
+
+/* ═══ PLATEAU ═══ */
+#plateau{background:var(--bg2);padding:5rem 2rem}
+.plateau-wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:3.5rem;align-items:center}
+@media(max-width:760px){.plateau-wrap{grid-template-columns:1fr}}
+.plateau-svg-wrap{position:relative}
+.plateau-svg{width:100%;height:auto;overflow:visible}
+.plat-path{stroke-dasharray:500;stroke-dashoffset:500;animation:drawPath 3s 0.5s var(--ease) forwards}
+.plat-label{font-size:0.68rem;fill:var(--text2);font-family:var(--font-mono)}
+.plat-area{opacity:0;animation:fadeArea 1s 3s ease forwards}
+.plat-dot{opacity:0;animation:fadeArea 0.5s 3.2s ease forwards}
+.plateau-insights{display:flex;flex-direction:column;gap:1rem}
+.insight-item{
+  display:flex;gap:1rem;align-items:flex-start;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:1.1rem;transition:all 0.3s var(--ease);
+}
+.insight-item:hover{border-color:rgba(232,184,75,0.2);transform:translateX(4px)}
+.insight-icon{font-size:1.4rem;flex-shrink:0;margin-top:0.1rem}
+.insight-text h4{font-size:0.9rem;font-weight:600;color:var(--cream);margin-bottom:0.25rem}
+.insight-text p{font-size:0.82rem;color:var(--text2);line-height:1.6}
+
+/* ═══ STRATEGIES ═══ */
+#strategies{
+  background:var(--bg);padding:5rem 2rem;
+}
+.strat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem}
+@media(max-width:760px){.strat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.strat-grid{grid-template-columns:1fr}}
+.strat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:1.5rem;transition:all 0.35s var(--ease);
+  position:relative;overflow:hidden;
+}
+.strat-card::before{
+  content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;
+  background:var(--gradient-color,var(--gold));
+  transform:scaleX(0);transition:transform 0.35s var(--ease);transform-origin:left;
+}
+.strat-card:hover::before{transform:scaleX(1)}
+.strat-card:hover{transform:translateY(-4px);box-shadow:0 12px 35px rgba(0,0,0,0.4);border-color:rgba(232,184,75,0.2)}
+.strat-icon{font-size:2rem;margin-bottom:0.75rem;display:block}
+.strat-name{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--cream);margin-bottom:0.5rem}
+.strat-desc{font-size:0.82rem;color:var(--text2);line-height:1.6}
+.strat-example{
+  margin-top:0.75rem;padding:0.6rem 0.8rem;border-radius:8px;
+  background:var(--gold-dim);border:1px solid rgba(232,184,75,0.15);
+  font-size:0.75rem;color:var(--cream2);font-style:italic;line-height:1.5;
+  font-family:var(--font-mono);
+}
+
+/* ═══ HABIT STACKING ═══ */
+#stacking{background:var(--bg2);padding:5rem 2rem}
+.stack-wrap{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:start}
+@media(max-width:760px){.stack-wrap{grid-template-columns:1fr}}
+.formula-box{
+  background:var(--surface2);border:1px solid rgba(232,184,75,0.2);
+  border-radius:16px;padding:2rem;text-align:center;margin:1.5rem 0;
+}
+.formula{
+  font-family:var(--font-mono);font-size:0.9rem;color:var(--cream2);line-height:1.9;
+}
+.formula strong{color:var(--gold);font-size:1rem}
+.stack-visual{display:flex;flex-direction:column;gap:0;align-items:center}
+.stack-item{
+  display:flex;align-items:center;gap:1rem;width:100%;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:1rem 1.25rem;transition:all 0.3s var(--ease);
+  position:relative;z-index:1;
+}
+.stack-item:hover{border-color:rgba(232,184,75,0.25);transform:translateX(6px)}
+.stack-item+.stack-item{margin-top:-1px;border-radius:0 0 12px 12px}
+.stack-item:first-child{border-radius:12px 12px 0 0}
+.stack-connector{
+  font-size:0.7rem;font-weight:600;letter-spacing:2px;
+  color:var(--gold);text-transform:uppercase;
+  padding:0.35rem 0;position:relative;z-index:2;
+  background:var(--bg2);width:60px;text-align:center;
+}
+.si-icon{font-size:1.4rem;flex-shrink:0}
+.si-text{flex:1}
+.si-label{font-size:0.65rem;font-weight:600;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:0.15rem}
+.si-action{font-size:0.9rem;font-weight:500;color:var(--cream2)}
+
+/* ═══ TWO-MINUTE RULE ═══ */
+#two-minute{background:var(--bg);padding:5rem 2rem}
+.twom-wrap{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
+@media(max-width:760px){.twom-wrap{grid-template-columns:1fr}}
+.timer-visual{
+  display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+}
+.timer-circle{
+  width:200px;height:200px;border-radius:50%;
+  border:3px solid rgba(232,184,75,0.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+  box-shadow:0 0 40px rgba(232,184,75,0.08);
+}
+.timer-circle::before{
+  content:'';position:absolute;inset:-3px;border-radius:50%;
+  background:conic-gradient(var(--gold) 0deg,var(--amber) 90deg,transparent 90deg);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),white calc(100% - 3px));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),white calc(100% - 3px));
+  animation:timerSpin 6s linear infinite;
+}
+@keyframes timerSpin{to{transform:rotate(360deg)}}
+.timer-num{font-family:var(--font-display);font-size:3rem;font-weight:900;color:var(--gold)}
+.timer-label{font-size:0.75rem;letter-spacing:3px;color:var(--text2);text-transform:uppercase}
+.twom-examples{display:flex;flex-direction:column;gap:0.75rem;margin-top:1rem}
+.twom-item{
+  display:flex;gap:1rem;align-items:center;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:0.85rem 1.1rem;
+  font-size:0.85rem;color:var(--cream2);transition:all 0.3s var(--ease);
+}
+.twom-item:hover{border-color:rgba(232,184,75,0.2);transform:translateX(4px)}
+.twom-arrow{color:var(--gold);font-size:1.1rem;flex-shrink:0}
+
+/* ═══ QUOTES ═══ */
+#quotes{
+  background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(127,184,133,0.04) 0%,transparent 60%),var(--bg2);
+  padding:5rem 2rem;
+}
+.quotes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-top:2.5rem}
+@media(max-width:600px){.quotes-grid{grid-template-columns:1fr}}
+.quote-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:1.75rem;
+  transition:all 0.35s var(--ease);position:relative;overflow:hidden;
+}
+.quote-card::before{
+  content:'❝';position:absolute;top:-10px;right:1rem;
+  font-size:5rem;color:var(--gold);opacity:0.06;line-height:1;
+  font-family:var(--font-display);
+}
+.quote-card:hover{transform:translateY(-4px);box-shadow:0 12px 35px rgba(0,0,0,0.4);border-color:rgba(232,184,75,0.2)}
+.quote-text{
+  font-family:var(--font-display);font-size:1rem;font-style:italic;
+  color:var(--cream);line-height:1.7;margin-bottom:1rem;
+}
+.quote-source{font-size:0.75rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+.quote-card.featured{
+  grid-column:1/-1;
+  background:linear-gradient(135deg,rgba(232,184,75,0.06),rgba(127,184,133,0.04));
+  border-color:rgba(232,184,75,0.2);
+}
+.quote-card.featured .quote-text{font-size:1.2rem}
+
+/* ═══ ACTION PLAN ═══ */
+#action{background:var(--bg);padding:5rem 2rem}
+.action-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem}
+@media(max-width:760px){.action-steps{grid-template-columns:1fr}}
+.action-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:1.75rem;text-align:center;transition:all 0.35s var(--ease);
+}
+.action-card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(0,0,0,0.4);border-color:rgba(232,184,75,0.25)}
+.action-step-num{
+  width:44px;height:44px;border-radius:50%;margin:0 auto 1rem;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--bg);
+}
+.action-card h3{font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:var(--cream);margin-bottom:0.6rem}
+.action-card p{font-size:0.85rem;color:var(--text2);line-height:1.6}
+
+/* ═══ FINAL CTA ═══ */
+#cta{
+  background:linear-gradient(135deg,#161209,#0e0c09);
+  padding:6rem 2rem;text-align:center;
+  border-top:1px solid var(--border);
+}
+.cta-atom{font-size:3.5rem;animation:atomSpin 8s linear infinite;display:block;margin-bottom:1rem}
+.cta-title{
+  font-family:var(--font-display);font-size:clamp(2rem,5vw,3rem);
+  font-weight:900;color:var(--cream);margin-bottom:1rem;
+}
+.cta-title span{color:var(--gold)}
+.cta-sub{font-size:1rem;color:var(--text2);max-width:500px;margin:0 auto 2.5rem;line-height:1.7}
+.cta-input-wrap{
+  display:flex;gap:0.75rem;max-width:400px;margin:0 auto;
+  background:var(--surface2);border:1px solid rgba(232,184,75,0.2);
+  border-radius:12px;padding:0.5rem;
+}
+.cta-input{
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:var(--font-body);font-size:0.9rem;color:var(--cream);
+  padding:0.5rem 0.75rem;
+}
+.cta-input::placeholder{color:var(--muted)}
+.cta-btn{
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  border:none;border-radius:8px;padding:0.6rem 1.25rem;
+  font-family:var(--font-body);font-size:0.85rem;font-weight:600;
+  color:var(--bg);cursor:pointer;transition:all 0.2s var(--ease);
+  white-space:nowrap;
+}
+.cta-btn:hover{transform:scale(1.03);box-shadow:0 4px 15px rgba(232,184,75,0.4)}
+.cta-note{font-size:0.75rem;color:var(--muted);margin-top:1rem}
+
+/* ═══ FOOTER ═══ */
+footer{
+  background:var(--bg);border-top:1px solid var(--border);
+  padding:2rem;text-align:center;
+  font-size:0.78rem;color:var(--muted);
+  position:relative;z-index:1;
+}
+footer strong{color:var(--text2)}
+
+/* ═══ TOOLTIP ═══ */
+.tooltip{
+  position:fixed;z-index:800;pointer-events:none;
+  background:rgba(14,12,9,0.95);border:1px solid rgba(232,184,75,0.2);
+  border-radius:10px;padding:0.75rem 1rem;max-width:220px;
+  font-size:0.8rem;color:var(--cream2);line-height:1.5;
+  backdrop-filter:blur(10px);
+  opacity:0;transform:translateY(8px);
+  transition:opacity 0.25s var(--ease),transform 0.25s var(--ease);
+  box-shadow:0 8px 25px rgba(0,0,0,0.5);
+}
+.tooltip.show{opacity:1;transform:translateY(0)}
+
+/* ═══ MISC ═══ */
+.gold{color:var(--gold)}
+.sage{color:var(--sage)}
+.amber{color:var(--amber)}
+.tag-pill{
+  display:inline-block;padding:0.22rem 0.75rem;border-radius:50px;
+  font-size:0.72rem;font-weight:500;
+  background:var(--gold-dim);color:var(--gold);
+  border:1px solid rgba(232,184,75,0.2);margin:0.2rem;
+}
+@media(max-width:600px){
+  section{padding:4rem 1.25rem}
+  #player{bottom:1rem;right:1rem;padding:0.5rem 0.85rem;gap:0.6rem}
+  .vol-slider{width:45px}
+}
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="nav-brand" href="#hero">⚛ Atomic Habits</a>
+  <div class="nav-dots" id="navDots">
+    <button class="nav-dot active" data-target="hero" title="Hero"></button>
+    <button class="nav-dot" data-target="compound" title="1% Rule"></button>
+    <button class="nav-dot" data-target="habit-loop" title="Habit Loop"></button>
+    <button class="nav-dot" data-target="four-laws" title="Four Laws"></button>
+    <button class="nav-dot" data-target="identity" title="Identity"></button>
+    <button class="nav-dot" data-target="plateau" title="Plateau"></button>
+    <button class="nav-dot" data-target="strategies" title="Strategies"></button>
+    <button class="nav-dot" data-target="stacking" title="Habit Stacking"></button>
+    <button class="nav-dot" data-target="quotes" title="Quotes"></button>
+    <button class="nav-dot" data-target="action" title="Action Plan"></button>
+  </div>
+</nav>
+
+<!-- MUSIC PLAYER -->
+<div id="player">
+  <button class="player-btn" id="playBtn" title="Play/Pause ambient music">▶</button>
+  <div class="player-bars paused" id="playerBars">
+    <div class="player-bar"></div>
+    <div class="player-bar"></div>
+    <div class="player-bar"></div>
+    <div class="player-bar"></div>
+    <div class="player-bar"></div>
+  </div>
+  <span class="player-label" id="playerLabel">Focus Music</span>
+  <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="40" title="Volume"/>
+</div>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-book reveal-r">
+      <div class="book-glow"></div>
+      <div class="book-cover">
+        <div class="book-atom">⚛</div>
+        <div class="book-title-text">ATOMIC<br/>HABITS</div>
+        <div class="book-subtitle">Tiny Changes<br/>Remarkable Results</div>
+        <div class="book-author">James Clear</div>
+      </div>
+    </div>
+    <div class="hero-text reveal-l">
+      <div class="hero-tag">📖 &nbsp;Book Summary &amp; Visual Guide</div>
+      <h1 class="hero-title">
+        Tiny <span>Changes</span>,<br/>
+        Remarkable<br/>Results.
+      </h1>
+      <p class="hero-sub">"You do not rise to the level of your goals. You fall to the level of your systems."</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-num">1%</span>
+          <div class="hero-stat-label">Daily Better</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">37×</span>
+          <div class="hero-stat-label">Better/Year</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">4</span>
+          <div class="hero-stat-label">Core Laws</div>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">#1</span>
+          <div class="hero-stat-label">NYT Bestseller</div>
+        </div>
+      </div>
+      <div class="hero-scroll">
+        <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+        <span>Scroll to explore</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     COMPOUND EFFECT
+══════════════════════════════════ -->
+<section id="compound">
+  <div class="container">
+    <div class="compound-grid">
+      <div class="reveal">
+        <div class="section-eyebrow">The Fundamental Principle</div>
+        <h2 class="section-title">The Power of <em>1%</em></h2>
+        <p class="section-lead">Getting 1% better every day sounds insignificant — but compounded over a year, it results in being 37× better than when you started. Conversely, getting 1% worse every day brings you close to zero.</p>
+        <div class="percent-callout" style="margin-top:1.5rem">
+          <span class="pct-icon">🧮</span>
+          <div>
+            <div class="pct-text"><span class="pct-num">1.01<sup>365</sup> = 37.78</span></div>
+            <div class="pct-text" style="margin-top:0.35rem">A 1% daily improvement compounds to a <strong style="color:var(--gold)">3,678% gain</strong> over one year — while a 1% daily decline compounds to near zero (0.99<sup>365</sup> = 0.03).</div>
+          </div>
+        </div>
+        <div class="percent-callout" style="margin-top:0.75rem">
+          <span class="pct-icon">⚠️</span>
+          <div class="pct-text">
+            Habits are a <strong style="color:var(--cream)">double-edged sword</strong>. Good ones compound into <span class="gold">mastery</span>. Bad ones compound into <span style="color:#d97272">decline</span>. The direction matters more than the pace.
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="compound-chart">
+          <svg class="chart-svg" viewBox="0 0 380 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="goodGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7fb885" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#7fb885" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="badGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d97272" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#d97272" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="40" y1="220" x2="360" y2="220" stroke="#2a2418" stroke-width="1"/>
+            <line x1="40" y1="180" x2="360" y2="180" stroke="#2a2418" stroke-width="0.5"/>
+            <line x1="40" y1="140" x2="360" y2="140" stroke="#2a2418" stroke-width="0.5"/>
+            <line x1="40" y1="100" x2="360" y2="100" stroke="#2a2418" stroke-width="0.5"/>
+            <line x1="40" y1="60" x2="360" y2="60" stroke="#2a2418" stroke-width="0.5"/>
+            <line x1="40" y1="20" x2="360" y2="20" stroke="#2a2418" stroke-width="0.5"/>
+            <!-- Y axis -->
+            <line x1="40" y1="20" x2="40" y2="220" stroke="#3a2e18" stroke-width="1"/>
+            <!-- X axis labels -->
+            <text x="40" y="238" class="chart-label">Jan</text>
+            <text x="105" y="238" class="chart-label">Mar</text>
+            <text x="168" y="238" class="chart-label">Jun</text>
+            <text x="228" y="238" class="chart-label">Sep</text>
+            <text x="295" y="238" class="chart-label">Dec</text>
+            <!-- Y axis labels -->
+            <text x="4" y="224" class="chart-label">0</text>
+            <text x="4" y="144" class="chart-label">18</text>
+            <text x="4" y="64" class="chart-label">37</text>
+            <!-- Bad habit area -->
+            <path class="chart-area" d="M40,220 C100,218 180,222 360,230 L360,220 Z" fill="url(#badGrad)"/>
+            <!-- Bad habit line -->
+            <path class="chart-path" d="M40,220 C100,218 180,222 360,230" stroke="#d97272" stroke-width="2" stroke-dasharray="400" stroke-dashoffset="400" style="animation-delay:0.8s"/>
+            <!-- Good habit area -->
+            <path class="chart-area" d="M40,220 C80,215 130,200 180,175 C230,150 280,100 360,24 L360,220 Z" fill="url(#goodGrad)" style="animation-delay:1s"/>
+            <!-- Good habit line -->
+            <path class="chart-path" d="M40,220 C80,215 130,200 180,175 C230,150 280,100 360,24" stroke="#7fb885" stroke-width="2.5"/>
+            <!-- Labels -->
+            <text x="310" y="16" fill="#7fb885" font-size="10" font-family="DM Mono,monospace">+1%/day</text>
+            <text x="310" y="244" fill="#d97272" font-size="10" font-family="DM Mono,monospace">-1%/day</text>
+            <!-- Current dot -->
+            <circle class="plat-dot" cx="40" cy="220" r="5" fill="var(--gold)" style="animation-delay:0.3s"/>
+            <circle class="plat-dot" cx="360" cy="24" r="6" fill="#7fb885" style="animation-delay:3s"/>
+            <circle class="plat-dot" cx="360" cy="230" r="4" fill="#d97272" style="animation-delay:3s"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     HABIT LOOP
+══════════════════════════════════ -->
+<section id="habit-loop">
+  <div class="container">
+    <div class="section-header reveal" style="text-align:center;margin-bottom:3rem">
+      <div class="section-eyebrow" style="justify-content:center">How Habits Work</div>
+      <h2 class="section-title" style="text-align:center">The <em>Habit Loop</em></h2>
+      <p class="section-lead" style="margin:0 auto;text-align:center">Every habit follows the same neurological loop. Understanding this loop is the first step to changing any behavior — good or bad.</p>
+    </div>
+    <div class="loop-container">
+      <div class="loop-diagram reveal">
+        <div class="loop-ring"></div>
+        <div class="loop-inner-ring"></div>
+        <div class="loop-center">
+          The<br/>Habit<br/>Loop
+        </div>
+        <!-- Steps -->
+        <div class="loop-step s1" data-tip="The trigger that initiates the behavior. It could be a time, place, emotion, preceding action, or other people.">
+          <span class="loop-icon">👁</span>
+          <span class="loop-name">Cue</span>
+        </div>
+        <div class="loop-step s2" data-tip="The motivational force behind every habit. What you crave is not the habit itself, but the change in state it delivers.">
+          <span class="loop-icon">💭</span>
+          <span class="loop-name">Craving</span>
+        </div>
+        <div class="loop-step s3" data-tip="The actual habit you perform — either a thought or action. It depends on how motivated you are and how much friction is associated.">
+          <span class="loop-icon">⚡</span>
+          <span class="loop-name">Response</span>
+        </div>
+        <div class="loop-step s4" data-tip="The end goal of every habit. Rewards satisfy cravings and teach us which actions are worth remembering in the future.">
+          <span class="loop-icon">🏆</span>
+          <span class="loop-name">Reward</span>
+        </div>
+        <!-- Arrows -->
+        <div class="loop-arrows">
+          <div class="loop-arrow a1">↘</div>
+          <div class="loop-arrow a2">↙</div>
+          <div class="loop-arrow a3">↖</div>
+          <div class="loop-arrow a4">↗</div>
+        </div>
+      </div>
+      <div class="loop-cards">
+        <div class="loop-card c1 reveal">
+          <div class="lc-step">Step 01 · Problem Phase</div>
+          <div class="lc-title">👁 Cue</div>
+          <div class="lc-desc">The trigger that initiates the behavior — a time, location, emotional state, preceding action, or other people. Your brain constantly scans for cues that predict rewards.</div>
+        </div>
+        <div class="loop-card c2 reveal">
+          <div class="lc-step">Step 02 · Problem Phase</div>
+          <div class="lc-title">💭 Craving</div>
+          <div class="lc-desc">The motivational force behind every habit. You don't crave the habit itself — you crave the change in state it delivers. Without craving, there's no reason to act.</div>
+        </div>
+        <div class="loop-card c3 reveal">
+          <div class="lc-step">Step 03 · Solution Phase</div>
+          <div class="lc-title">⚡ Response</div>
+          <div class="lc-desc">The actual habit — thought or action. It depends on how motivated you are and how much friction exists. The response must be easier than the craving is strong.</div>
+        </div>
+        <div class="loop-card c4 reveal">
+          <div class="lc-step">Step 04 · Solution Phase</div>
+          <div class="lc-title">🏆 Reward</div>
+          <div class="lc-desc">The end goal of every habit. Rewards satisfy cravings and teach your brain which actions are worth remembering. They close the feedback loop and reinforce the behavior.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     FOUR LAWS
+══════════════════════════════════ -->
+<section id="four-laws">
+  <div class="container">
+    <div class="laws-intro">
+      <div class="reveal">
+        <div class="section-eyebrow">The Framework</div>
+        <h2 class="section-title">The Four <em>Laws</em></h2>
+        <p class="section-lead">Each law corresponds to one stage of the habit loop. To build a good habit, make it obvious, attractive, easy, and satisfying. To break a bad habit, do the inverse of each law.</p>
+      </div>
+      <div class="reveal">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-top:0.5rem">
+          <div style="font-size:0.7rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:1rem">Quick Reference</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:0.82rem">
+            <div style="color:var(--text2)">🧱 Build Good Habits</div>
+            <div style="color:var(--text2)">✂️ Break Bad Habits</div>
+            <div style="color:var(--gold)">Make it <strong>Obvious</strong></div>
+            <div style="color:var(--muted)">Make it <em>Invisible</em></div>
+            <div style="color:var(--amber)">Make it <strong>Attractive</strong></div>
+            <div style="color:var(--muted)">Make it <em>Unattractive</em></div>
+            <div style="color:var(--sage)">Make it <strong>Easy</strong></div>
+            <div style="color:var(--muted)">Make it <em>Difficult</em></div>
+            <div style="color:#c8a84b">Make it <strong>Satisfying</strong></div>
+            <div style="color:var(--muted)">Make it <em>Unsatisfying</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="laws-grid">
+
+      <div class="law-card l1 reveal">
+        <div class="law-num" data-n="1st">Law of Behavior Change</div>
+        <span class="law-icon">👁</span>
+        <div class="law-title">Make It Obvious</div>
+        <div class="law-subtitle">Cue · Noticing the Reward</div>
+        <div class="law-desc">Habits start with awareness. Your brain learns what cues to look for. Use implementation intentions — "I will [behavior] at [time] in [place]" — to make the cue crystal clear.</div>
+        <ul class="law-tips">
+          <li>Create a Habits Scorecard to become aware of your habits</li>
+          <li>Use Implementation Intentions: "I will [X] at [Y] in [Z]"</li>
+          <li>Apply Habit Stacking: "After [current habit], I will [new habit]"</li>
+          <li>Design your environment — make cues visible everywhere</li>
+          <li>Reduce the distance between you and the desired cue</li>
+        </ul>
+        <div class="law-inverse">To break a bad habit: <span>Make it Invisible</span> — hide triggers, remove cues from your environment.</div>
+      </div>
+
+      <div class="law-card l2 reveal">
+        <div class="law-num" data-n="2nd">Law of Behavior Change</div>
+        <span class="law-icon">✨</span>
+        <div class="law-title">Make It Attractive</div>
+        <div class="law-subtitle">Craving · Wanting the Reward</div>
+        <div class="law-desc">The more attractive an opportunity is, the more likely it becomes a habit. Use temptation bundling — pair a habit you <em>want</em> to do with one you <em>need</em> to do.</div>
+        <ul class="law-tips">
+          <li>Temptation bundling: link habits to things you enjoy</li>
+          <li>Join cultures where your desired behavior is normal</li>
+          <li>Create a motivation ritual before difficult habits</li>
+          <li>Reframe: focus on what you <em>get</em> to do, not <em>have</em> to do</li>
+          <li>Use peer pressure — accountability creates desire</li>
+        </ul>
+        <div class="law-inverse">To break a bad habit: <span>Make it Unattractive</span> — highlight the benefits of avoiding the habit.</div>
+      </div>
+
+      <div class="law-card l3 reveal">
+        <div class="law-num" data-n="3rd">Law of Behavior Change</div>
+        <span class="law-icon">🚀</span>
+        <div class="law-title">Make It Easy</div>
+        <div class="law-subtitle">Response · Executing the Reward</div>
+        <div class="law-desc">The amount of time you perform a habit is not as important as the number of times you perform it. Focus on repetition, not perfection. Reduce friction ruthlessly.</div>
+        <ul class="law-tips">
+          <li>Reduce friction: decrease the steps between you and the habit</li>
+          <li>Prime your environment: set up the space for the action</li>
+          <li>Use the Two-Minute Rule: scale any habit down to 2 minutes</li>
+          <li>Automate habits with technology or commitments</li>
+          <li>Start with standardize, then optimize, then automate</li>
+        </ul>
+        <div class="law-inverse">To break a bad habit: <span>Make it Difficult</span> — add friction, use commitment devices.</div>
+      </div>
+
+      <div class="law-card l4 reveal">
+        <div class="law-num" data-n="4th">Law of Behavior Change</div>
+        <span class="law-icon">⭐</span>
+        <div class="law-title">Make It Satisfying</div>
+        <div class="law-subtitle">Reward · Liking the Reward</div>
+        <div class="law-desc">We are more likely to repeat a behavior when the experience is satisfying. The brain learns that an action is worth doing based on immediate feedback — not delayed rewards.</div>
+        <ul class="law-tips">
+          <li>Use immediate reinforcement — reward yourself instantly</li>
+          <li>Use a habit tracker — "don't break the chain"</li>
+          <li>Never miss twice — the first mistake is an accident; the second is a choice</li>
+          <li>Use a habit contract with a social cost for failing</li>
+          <li>Make progress visible: measure what matters</li>
+        </ul>
+        <div class="law-inverse">To break a bad habit: <span>Make it Unsatisfying</span> — add an accountability partner, public costs.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     IDENTITY
+══════════════════════════════════ -->
+<section id="identity">
+  <div class="container">
+    <div class="identity-wrap">
+      <div class="reveal-l">
+        <div class="section-eyebrow">The Deepest Layer</div>
+        <h2 class="section-title">Identity-<em>Based</em> Habits</h2>
+        <p class="section-lead">Outcomes are about what you <em>get</em>. Processes are about what you <em>do</em>. Identity is about what you <em>believe</em>. The most sustainable change starts from the inside out.</p>
+        <p style="color:var(--text2);font-size:0.93rem;line-height:1.8;margin-top:1rem">Instead of "I want to run a marathon", say "I am a runner." Every action becomes evidence for your desired identity. Each time you write, you're a writer. Each time you meditate, you're a meditator.</p>
+        <div class="votes-box">
+          <div class="vote-item reveal">
+            <span class="vote-icon">🗳</span>
+            <div class="vote-text">Every habit is a <strong style="color:var(--cream)">vote</strong> for the type of person you wish to become</div>
+          </div>
+          <div class="vote-item reveal">
+            <span class="vote-icon">🪞</span>
+            <div class="vote-text">You don't need a <strong style="color:var(--cream)">unanimous election</strong> — just a majority of votes</div>
+          </div>
+          <div class="vote-item reveal">
+            <span class="vote-icon">🔄</span>
+            <div class="vote-text">Two-step process: Decide the person you <strong style="color:var(--cream)">want to be</strong>, then prove it with small wins</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-r">
+        <div class="identity-visual">
+          <div class="identity-rings">
+            <div class="id-ring outer">
+              <div class="id-label-top" style="top:-28px">Outcomes</div>
+              <span style="position:absolute;bottom:12px;font-size:0.65rem;letter-spacing:1px">What you GET</span>
+            </div>
+            <div class="id-ring mid">
+              <div class="id-label-mid" style="top:-24px">Processes</div>
+              <span style="position:absolute;bottom:10px;font-size:0.63rem;letter-spacing:1px">What you DO</span>
+            </div>
+            <div class="id-ring inner">
+              <span style="font-size:1.5rem">🪞</span>
+              <span>Identity</span>
+              <span style="font-size:0.6rem;opacity:0.7;letter-spacing:1px">Who you ARE</span>
+            </div>
+          </div>
+          <div class="identity-quote">
+            "Every action you take is a vote for the type of person you wish to become."
+            <div style="margin-top:1rem;font-size:0.72rem;color:var(--text2);font-style:normal;letter-spacing:1px">— JAMES CLEAR</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     PLATEAU OF LATENT POTENTIAL
+══════════════════════════════════ -->
+<section id="plateau">
+  <div class="container">
+    <div class="plateau-wrap">
+      <div class="plateau-svg-wrap reveal-l">
+        <svg class="plateau-svg" viewBox="0 0 380 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="plateauGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e8b84b" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#e8b84b" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid -->
+          <line x1="40" y1="240" x2="370" y2="240" stroke="#2a2418" stroke-width="1"/>
+          <line x1="40" y1="200" x2="370" y2="200" stroke="#2a2418" stroke-width="0.5"/>
+          <line x1="40" y1="160" x2="370" y2="160" stroke="#2a2418" stroke-width="0.5"/>
+          <line x1="40" y1="120" x2="370" y2="120" stroke="#2a2418" stroke-width="0.5"/>
+          <line x1="40" y1="80" x2="370" y2="80" stroke="#2a2418" stroke-width="0.5"/>
+          <line x1="40" y1="80" x2="40" y2="240" stroke="#3a2e18" stroke-width="1"/>
+          <!-- Expected progress (dotted) -->
+          <line x1="40" y1="240" x2="370" y2="60" stroke="#4a3e28" stroke-width="1.5" stroke-dasharray="6,4"/>
+          <text x="345" y="55" fill="#4a3e28" font-size="9" font-family="DM Mono,monospace">Expected</text>
+          <!-- Plateau area -->
+          <path class="plat-area" d="M40,240 C80,238 140,236 200,234 C250,233 290,220 340,80 L340,240 Z" fill="url(#plateauGrad)"/>
+          <!-- Actual curve -->
+          <path class="plat-path" d="M40,240 C80,238 140,236 200,234 C250,233 290,220 340,80" stroke="var(--gold)" stroke-width="2.5"/>
+          <!-- Frustration zone -->
+          <rect x="60" y="190" width="160" height="46" rx="6" fill="rgba(217,114,58,0.08)" stroke="rgba(217,114,58,0.2)" stroke-width="1"/>
+          <text x="90" y="212" fill="#d9725a" font-size="9" font-family="DM Mono,monospace">Plateau of Latent Potential</text>
+          <text x="100" y="226" fill="#8a5a48" font-size="8.5" font-family="DM Mono,monospace">"valley of disappointment"</text>
+          <!-- Breakthrough dot -->
+          <circle class="plat-dot" cx="340" cy="80" r="7" fill="var(--gold)" stroke="rgba(232,184,75,0.3)" stroke-width="4"/>
+          <!-- Labels -->
+          <text x="6" y="244" class="chart-label">Start</text>
+          <text x="355" y="244" class="chart-label">Time</text>
+          <text x="6" y="88" class="chart-label">Goal</text>
+          <text x="345" y="85" fill="var(--gold)" font-size="9" font-family="DM Mono,monospace">🎯 Breakthrough</text>
+        </svg>
+      </div>
+      <div class="reveal-r">
+        <div class="section-eyebrow">Why Habits Fail</div>
+        <h2 class="section-title">The <em>Plateau</em> of Latent Potential</h2>
+        <p class="section-lead">Most people expect linear progress. But habits work differently — you store value during the plateau until a breakthrough occurs. The work is never wasted.</p>
+        <div class="plateau-insights">
+          <div class="insight-item reveal">
+            <span class="insight-icon">🧊</span>
+            <div class="insight-text">
+              <h4>The Ice Cube Analogy</h4>
+              <p>The room goes from 25°F to 31°F — nothing. Then at 32°F, the ice melts. The work was always accumulating, but the result only appears at a tipping point.</p>
+            </div>
+          </div>
+          <div class="insight-item reveal">
+            <span class="insight-icon">💎</span>
+            <div class="insight-text">
+              <h4>The Valley of Disappointment</h4>
+              <p>This is where most people quit. They put in the work but don't see visible results. They don't realize the payoff is coming — it's just delayed.</p>
+            </div>
+          </div>
+          <div class="insight-item reveal">
+            <span class="insight-icon">🚀</span>
+            <div class="insight-text">
+              <h4>Mastery Requires Patience</h4>
+              <p>The most powerful outcomes of any compounding process are delayed. You need to be patient enough to allow the compound effect to build, then get out of the way.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     KEY STRATEGIES
+══════════════════════════════════ -->
+<section id="strategies">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-eyebrow">Practical Tools</div>
+      <h2 class="section-title">Key <em>Strategies</em></h2>
+      <p class="section-lead">Proven techniques from the book that make behavior change predictable, systematic, and even enjoyable.</p>
+    </div>
+    <div class="strat-grid">
+
+      <div class="strat-card reveal" style="--gradient-color:var(--gold)">
+        <span class="strat-icon">📋</span>
+        <div class="strat-name">Habit Scorecard</div>
+        <div class="strat-desc">Write down all your current habits and score each as (+) positive, (–) negative, or (=) neutral. Awareness is the first step to change.</div>
+        <div class="strat-example">Wake up → (+)<br/>Check phone immediately → (–)<br/>Make coffee → (=)</div>
+      </div>
+
+      <div class="strat-card reveal" style="--gradient-color:var(--amber)">
+        <span class="strat-icon">📅</span>
+        <div class="strat-name">Implementation Intention</div>
+        <div class="strat-desc">Remove ambiguity by stating exactly when and where you will do your habit. This links the behavior to a specific time and location.</div>
+        <div class="strat-example">"I will meditate for 10 minutes at 7:00 AM in my bedroom after making coffee."</div>
+      </div>
+
+      <div class="strat-card reveal" style="--gradient-color:var(--sage)">
+        <span class="strat-icon">🎯</span>
+        <div class="strat-name">Temptation Bundling</div>
+        <div class="strat-desc">Pair an action you want to do with an action you need to do. You only get to do the thing you love while doing the thing you need to do.</div>
+        <div class="strat-example">"Only watch Netflix while folding laundry."<br/>"Only listen to podcasts while exercising."</div>
+      </div>
+
+      <div class="strat-card reveal" style="--gradient-color:#c8a84b">
+        <span class="strat-icon">🌍</span>
+        <div class="strat-name">Environment Design</div>
+        <div class="strat-desc">The most persistent behaviors tend to have the most consistent environmental cues. Redesign your environment to make cues obvious and friction low.</div>
+        <div class="strat-example">"Leave gym bag by the front door."<br/>"Put phone charger in another room at night."</div>
+      </div>
+
+      <div class="strat-card reveal" style="--gradient-color:var(--gold)">
+        <span class="strat-icon">✅</span>
+        <div class="strat-name">Habit Tracking</div>
+        <div class="strat-desc">"Don't break the chain." Marking an X each day you complete a habit creates a visual record of your progress and provides immediate satisfaction.</div>
+        <div class="strat-example">Rule: Never miss twice. The first mistake is an accident. The second mistake is a choice.</div>
+      </div>
+
+      <div class="strat-card reveal" style="--gradient-color:var(--amber)">
+        <span class="strat-icon">🤝</span>
+        <div class="strat-name">Accountability Partner</div>
+        <div class="strat-desc">Create a habit contract — a written agreement where you state your commitment and the punishment for failing. A social cost makes bad habits deeply unsatisfying.</div>
+        <div class="strat-example">Use body doubles, accountability partners, or public commitments to add social pressure.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     HABIT STACKING
+══════════════════════════════════ -->
+<section id="stacking">
+  <div class="container">
+    <div class="stack-wrap">
+      <div class="reveal-l">
+        <div class="section-eyebrow">The Diderot Effect Solution</div>
+        <h2 class="section-title">Habit <em>Stacking</em></h2>
+        <p class="section-lead">One of the best ways to build a new habit is to stack it onto an existing one. The existing habit becomes the cue and motivation for the new one.</p>
+        <div class="formula-box">
+          <div class="formula">
+            After I <strong>[CURRENT HABIT]</strong>,<br/>
+            I will <strong>[NEW HABIT]</strong>.
+          </div>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text2);line-height:1.75">Habit stacking works because it uses the connectional nature of behavior change. Once a routine is established, it becomes a natural trigger for the next behavior — building a chain of automatic behaviors.</p>
+      </div>
+      <div class="reveal-r">
+        <div style="font-size:0.72rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:1.25rem;text-align:center">Example Morning Chain</div>
+        <div class="stack-visual">
+          <div class="stack-item">
+            <span class="si-icon">⏰</span>
+            <div class="si-text">
+              <div class="si-label">Existing Habit · Anchor</div>
+              <div class="si-action">Wake up & turn off alarm</div>
+            </div>
+          </div>
+          <div class="stack-connector">+ THEN</div>
+          <div class="stack-item">
+            <span class="si-icon">🧘</span>
+            <div class="si-text">
+              <div class="si-label">New Habit Stacked</div>
+              <div class="si-action">Meditate for 5 minutes</div>
+            </div>
+          </div>
+          <div class="stack-connector">+ THEN</div>
+          <div class="stack-item">
+            <span class="si-icon">📖</span>
+            <div class="si-text">
+              <div class="si-label">New Habit Stacked</div>
+              <div class="si-action">Read 10 pages</div>
+            </div>
+          </div>
+          <div class="stack-connector">+ THEN</div>
+          <div class="stack-item">
+            <span class="si-icon">✏️</span>
+            <div class="si-text">
+              <div class="si-label">New Habit Stacked</div>
+              <div class="si-action">Journal 3 things I'm grateful for</div>
+            </div>
+          </div>
+          <div class="stack-connector">+ THEN</div>
+          <div class="stack-item">
+            <span class="si-icon">☕</span>
+            <div class="si-text">
+              <div class="si-label">Reward Trigger</div>
+              <div class="si-action">Make & enjoy morning coffee</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     TWO-MINUTE RULE
+══════════════════════════════════ -->
+<section id="two-minute">
+  <div class="container">
+    <div class="twom-wrap">
+      <div class="timer-visual reveal-l">
+        <div class="timer-circle">
+          <div class="timer-num">2</div>
+          <div class="timer-label">Minutes</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--font-display);font-size:1.1rem;color:var(--cream);font-weight:700">The Two-Minute Rule</div>
+          <div style="font-size:0.82rem;color:var(--text2);margin-top:0.35rem">"Scale it down to 2 minutes or less"</div>
+        </div>
+      </div>
+      <div class="reveal-r">
+        <div class="section-eyebrow">Make It Easy</div>
+        <h2 class="section-title">The <em>Two-Minute</em> Rule</h2>
+        <p class="section-lead">When you start a new habit, it should take less than two minutes. A habit must be established before it can be optimized. The goal is to show up — consistently.</p>
+        <div class="twom-examples">
+          <div class="twom-item">
+            <span class="twom-arrow">→</span>
+            <span>"Read before bed" becomes <strong style="color:var(--cream)">"Read one page"</strong></span>
+          </div>
+          <div class="twom-item">
+            <span class="twom-arrow">→</span>
+            <span>"Do yoga" becomes <strong style="color:var(--cream)">"Take out my yoga mat"</strong></span>
+          </div>
+          <div class="twom-item">
+            <span class="twom-arrow">→</span>
+            <span>"Study French" becomes <strong style="color:var(--cream)">"Open my French textbook"</strong></span>
+          </div>
+          <div class="twom-item">
+            <span class="twom-arrow">→</span>
+            <span>"Run 3 miles" becomes <strong style="color:var(--cream)">"Tie my running shoes"</strong></span>
+          </div>
+          <div class="twom-item">
+            <span class="twom-arrow">→</span>
+            <span>"Eat healthier" becomes <strong style="color:var(--cream)">"Eat one fruit"</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     QUOTES
+══════════════════════════════════ -->
+<section id="quotes">
+  <div class="container">
+    <div class="section-header reveal" style="text-align:center">
+      <div class="section-eyebrow" style="justify-content:center">Words to Live By</div>
+      <h2 class="section-title" style="text-align:center">Powerful <em>Quotes</em></h2>
+    </div>
+    <div class="quotes-grid">
+      <div class="quote-card featured reveal">
+        <div class="quote-text">"You do not rise to the level of your goals. You fall to the level of your systems. Your goal is your desired outcome. Your system is the collection of daily habits that will get you there."</div>
+        <div class="quote-source">— James Clear, Atomic Habits</div>
+      </div>
+      <div class="quote-card reveal">
+        <div class="quote-text">"Every action you take is a vote for the type of person you wish to become. No single instance will transform your beliefs, but as the votes build up, so does the evidence of your new identity."</div>
+        <div class="quote-source">— James Clear</div>
+      </div>
+      <div class="quote-card reveal">
+        <div class="quote-text">"Success is the product of daily habits — not once-in-a-lifetime transformations. You should be far more concerned with your current trajectory than with your current results."</div>
+        <div class="quote-source">— James Clear</div>
+      </div>
+      <div class="quote-card reveal">
+        <div class="quote-text">"The most effective form of motivation is progress. When we get a signal that we are moving forward, we become more motivated to continue down that path."</div>
+        <div class="quote-source">— James Clear</div>
+      </div>
+      <div class="quote-card reveal">
+        <div class="quote-text">"Never miss twice. If you miss one day, try to get back on track as quickly as possible. Missing once is an accident. Missing twice is the start of a new habit."</div>
+        <div class="quote-source">— James Clear</div>
+      </div>
+      <div class="quote-card reveal">
+        <div class="quote-text">"The purpose of setting goals is to win the game. The purpose of building systems is to continue playing the game. True long-term thinking is goal-less thinking."</div>
+        <div class="quote-source">— James Clear</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     ACTION PLAN
+══════════════════════════════════ -->
+<section id="action">
+  <div class="container">
+    <div class="section-header reveal" style="text-align:center">
+      <div class="section-eyebrow" style="justify-content:center">Start Today</div>
+      <h2 class="section-title" style="text-align:center">Your <em>Action</em> Plan</h2>
+      <p class="section-lead" style="margin:0 auto;text-align:center">Six practical steps you can take right now to start building better habits using the Atomic Habits framework.</p>
+    </div>
+    <div class="action-steps">
+      <div class="action-card reveal">
+        <div class="action-step-num">1</div>
+        <h3>Run a Habit Scorecard</h3>
+        <p>List every habit in your day. Score each one +, –, or =. Awareness is the foundation of all change — you can't improve what you don't measure.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-step-num">2</div>
+        <h3>Choose One Keystone Habit</h3>
+        <p>Pick one small habit that will create a cascade of other positive behaviors. Exercise, journaling, meditation, or reading are great starting points.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-step-num">3</div>
+        <h3>Write an Implementation Intention</h3>
+        <p>Complete this sentence: "I will [habit] at [time] in [location]." The specificity of when, where, and how dramatically increases follow-through.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-step-num">4</div>
+        <h3>Apply the Two-Minute Rule</h3>
+        <p>Scale your habit down to just 2 minutes. The goal right now is to show up consistently, not to perfect the habit. Start impossibly small.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-step-num">5</div>
+        <h3>Design Your Environment</h3>
+        <p>Redesign your space to make cues for good habits obvious and cues for bad habits invisible. Your environment shapes your behavior more than willpower.</p>
+      </div>
+      <div class="action-card reveal">
+        <div class="action-step-num">6</div>
+        <h3>Track & Never Miss Twice</h3>
+        <p>Start a habit tracker. Mark each successful day. When you miss, get back immediately. Progress, not perfection, is the measure of success.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CTA
+══════════════════════════════════ -->
+<section id="cta">
+  <div class="container" style="max-width:600px">
+    <span class="cta-atom">⚛</span>
+    <h2 class="cta-title">Start Your 1%<br/><span>Journey</span> Today.</h2>
+    <p class="cta-sub">The quality of your life depends on the quality of your habits. Small changes lead to remarkable results — but only if you begin.</p>
+    <div class="cta-input-wrap">
+      <input type="text" class="cta-input" placeholder="What habit will you start today?"/>
+      <button class="cta-btn" onclick="commitHabit(this)">Commit ✓</button>
+    </div>
+    <p class="cta-note">Write it down. It's the first vote for the person you want to become.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Visual guide to <strong>Atomic Habits</strong> by <strong>James Clear</strong> · All content summarized for educational purposes · <a href="https://jamesclear.com/atomic-habits" target="_blank" style="color:var(--gold);text-decoration:none">Get the Book →</a></p>
+</footer>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+/* ─── AMBIENT MUSIC ENGINE (Web Audio API) ─── */
+let audioCtx, masterGain, isPlaying = false;
+const nodes = [];
+
+function buildMusic() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = document.getElementById('volSlider').value / 200;
+  masterGain.connect(audioCtx.destination);
+
+  const reverb = audioCtx.createConvolver();
+  const revLen = audioCtx.sampleRate * 3;
+  const revBuf = audioCtx.createBuffer(2, revLen, audioCtx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = revBuf.getChannelData(c);
+    for (let i = 0; i < revLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / revLen, 2.5);
+  }
+  reverb.buffer = revBuf;
+  reverb.connect(masterGain);
+
+  const compressor = audioCtx.createDynamicsCompressor();
+  compressor.connect(masterGain);
+
+  // Pentatonic scale: D, F#, A, B, C# (calm/focused)
+  const pentatonic = [293.66, 370, 440, 493.88, 554.37, 587.33, 740, 880];
+
+  function makePad(freq, vol = 0.06, detune = 0) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    osc.detune.value = detune;
+    filter.type = 'lowpass';
+    filter.frequency.value = 800;
+    gain.gain.value = 0;
+    osc.connect(filter); filter.connect(gain); gain.connect(reverb); gain.connect(compressor);
+    osc.start();
+    gain.gain.setTargetAtTime(vol, audioCtx.currentTime, 2);
+    nodes.push({ osc, gain });
+    return { osc, gain };
+  }
+
+  // Drones
+  makePad(73.42, 0.04);   // D2
+  makePad(146.83, 0.03, 3); // D3 slightly detuned
+  makePad(110, 0.02);      // A2
+
+  // Slow evolving pads
+  const padFreqs = [293.66, 370, 440, 493.88];
+  padFreqs.forEach((f, i) => {
+    const p = makePad(f * 2, 0.025 + i * 0.005, i * 2 - 4);
+    // Slow LFO modulation
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.frequency.value = 0.08 + i * 0.03;
+    lfoGain.gain.value = 3;
+    lfo.connect(lfoGain); lfoGain.connect(p.osc.detune);
+    lfo.start();
+    nodes.push({ osc: lfo, gain: lfoGain });
+  });
+
+  // Gentle melodic notes (pentatonic arp, very slow)
+  let noteIdx = 0;
+  function playNote() {
+    if (!isPlaying) return;
+    const freq = pentatonic[noteIdx % pentatonic.length];
+    noteIdx++;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const filt = audioCtx.createBiquadFilter();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    filt.type = 'lowpass';
+    filt.frequency.value = 1200;
+    osc.connect(filt); filt.connect(g); g.connect(reverb);
+    const now = audioCtx.currentTime;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.04, now + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 3);
+    osc.start(now); osc.stop(now + 3.5);
+    const interval = 3000 + Math.random() * 4000;
+    setTimeout(playNote, interval);
+  }
+  setTimeout(playNote, 1000);
+
+  // Soft noise texture
+  const bufSize = audioCtx.sampleRate * 2;
+  const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) nd[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = noiseBuf; noise.loop = true;
+  const nFilt = audioCtx.createBiquadFilter();
+  nFilt.type = 'bandpass'; nFilt.frequency.value = 200; nFilt.Q.value = 0.5;
+  const nGain = audioCtx.createGain(); nGain.gain.value = 0.008;
+  noise.connect(nFilt); nFilt.connect(nGain); nGain.connect(masterGain);
+  noise.start(); nodes.push({ osc: noise, gain: nGain });
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('playBtn');
+  const bars = document.getElementById('playerBars');
+  const label = document.getElementById('playerLabel');
+  if (!isPlaying) {
+    if (!audioCtx) buildMusic();
+    else audioCtx.resume();
+    isPlaying = true;
+    btn.textContent = '⏸';
+    bars.classList.remove('paused');
+    label.textContent = 'Playing ♪';
+  } else {
+    audioCtx.suspend();
+    isPlaying = false;
+    btn.textContent = '▶';
+    bars.classList.add('paused');
+    label.textContent = 'Focus Music';
+  }
+}
+document.getElementById('playBtn').addEventListener('click', toggleMusic);
+document.getElementById('volSlider').addEventListener('input', function () {
+  if (masterGain) masterGain.gain.setTargetAtTime(this.value / 200, audioCtx.currentTime, 0.1);
+});
+
+/* ─── SCROLL REVEAL ─── */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('up'); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el => obs.observe(el));
+
+/* ─── PROGRESS BAR ─── */
+window.addEventListener('scroll', () => {
+  const winH = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress-bar').style.width = (window.scrollY / winH * 100) + '%';
+
+  // Nav scroll style
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+
+  // Nav dots
+  const sections = document.querySelectorAll('section[id]');
+  const dots = document.querySelectorAll('.nav-dot');
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 200) cur = s.id; });
+  dots.forEach(d => d.classList.toggle('active', d.dataset.target === cur));
+});
+
+/* ─── NAV DOTS ─── */
+document.querySelectorAll('.nav-dot').forEach(d => {
+  d.addEventListener('click', () => {
+    const el = document.getElementById(d.dataset.target);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+/* ─── TOOLTIPS on loop steps ─── */
+const tip = document.getElementById('tooltip');
+document.querySelectorAll('[data-tip]').forEach(el => {
+  el.addEventListener('mouseenter', e => {
+    tip.textContent = el.dataset.tip;
+    tip.classList.add('show');
+  });
+  el.addEventListener('mousemove', e => {
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + 240 > window.innerWidth) x = e.clientX - 234;
+    if (y + 100 > window.innerHeight) y = e.clientY - 100;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  el.addEventListener('mouseleave', () => tip.classList.remove('show'));
+});
+
+/* ─── CTA COMMIT ─── */
+function commitHabit(btn) {
+  const inp = btn.previousElementSibling;
+  if (!inp.value.trim()) { inp.style.border = '1px solid var(--amber)'; inp.placeholder = 'Type your habit first!'; return; }
+  btn.textContent = '✅ Committed!';
+  btn.style.background = 'linear-gradient(135deg,var(--sage),#5a9e60)';
+  inp.style.opacity = '0.5';
+  inp.disabled = true;
+  setTimeout(() => {
+    btn.textContent = 'Commit ✓';
+    btn.style.background = '';
+    inp.style.opacity = '1';
+    inp.disabled = false;
+    inp.value = '';
+    inp.placeholder = 'What habit will you start today?';
+  }, 4000);
+}
+
+/* ─── NUMBER COUNT-UP ─── */
+const counters = document.querySelectorAll('.hero-stat-num');
+const cObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const text = el.textContent;
+    const match = text.match(/[\d.]+/);
+    if (!match) return;
+    const target = parseFloat(match[0]);
+    const prefix = text.slice(0, text.indexOf(match[0]));
+    const suffix = text.slice(text.indexOf(match[0]) + match[0].length);
+    let start = 0;
+    const step = target / 30;
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = prefix + (Number.isInteger(target) ? Math.ceil(start) : start.toFixed(1)) + suffix;
+      if (start >= target) clearInterval(timer);
+    }, 40);
+    cObs.unobserve(el);
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => cObs.observe(c));
+</script>
+</body>
+</html>
